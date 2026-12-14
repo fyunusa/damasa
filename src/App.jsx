@@ -7,6 +7,28 @@ gsap.registerPlugin(ScrollTrigger);
 const whatsappUrl =
   "https://wa.me/2349128370920?text=Hello%20Damasa%20Academy!%20I%27d%20like%20to%20book%20a%20free%20trial%20lesson.";
 const publicSiteUrl = "https://damasa.netlify.app/";
+const socialChannels = [
+  {
+    name: "Facebook",
+    href: "https://www.facebook.com/damasaacademy",
+    icon: "facebook",
+  },
+  {
+    name: "YouTube",
+    href: "https://www.youtube.com/@damasaacademy",
+    icon: "youtube",
+  },
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/damasaacademy/",
+    icon: "instagram",
+  },
+  {
+    name: "TikTok",
+    href: "https://www.tiktok.com/@damasaacademy",
+    icon: "tiktok",
+  },
+];
 
 const courses = [
   {
@@ -96,6 +118,38 @@ function Icon({ name, className = "" }) {
       </svg>
     );
   }
+  if (name === "facebook") {
+    return (
+      <svg {...shared} fill="currentColor" stroke="none">
+        <path d="M13.4 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.2v3h2.8v8h3.4Z" />
+      </svg>
+    );
+  }
+  if (name === "youtube") {
+    return (
+      <svg {...shared}>
+        <rect x="3" y="5.5" width="18" height="13" rx="4" />
+        <path d="m10 9 5 3.1-5 3.1V9Z" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (name === "instagram") {
+    return (
+      <svg {...shared}>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (name === "tiktok") {
+    return (
+      <svg {...shared}>
+        <path d="M14 4v10.2a3.5 3.5 0 1 1-3-3.45" />
+        <path d="M14 4c.5 2.3 2 3.8 4.5 4.2" />
+      </svg>
+    );
+  }
   return (
     <svg {...shared}>
       <path d="M5 12h14m-6-6 6 6-6 6" />
@@ -152,6 +206,7 @@ function App() {
           telephone: "+234 912 837 0920",
           image: `${siteUrl}images/damasa-group-learning.jpeg`,
           logo: `${siteUrl}favicon.svg`,
+          sameAs: socialChannels.map((channel) => channel.href),
           areaServed: [
             "Nigeria",
             "United Kingdom",
@@ -481,7 +536,7 @@ function App() {
             <span className="price-label">PAY AS YOU LEARN</span>
             <div className="price"><span className="currency">₦</span>1,000<span className="per"> / hour</span></div>
             <div className="price-divider"><span>or</span></div>
-            <div className="international-price"><strong>$1</strong><span>per hour for<br />non-Nigerian learners</span></div>
+            <div className="international-price"><strong>$3</strong><span>per hour for<br />non-Nigerian learners</span></div>
             <p className="price-footnote">Your first trial lesson is free.</p>
           </div>
         </div>
@@ -507,6 +562,21 @@ function App() {
           <div className="footer-contact">
             <a className="footer-handle" href={whatsappUrl} target="_blank" rel="noreferrer">+234 912 837 0920 <span>↗</span></a>
             <span>Follow us @damasaacademy</span>
+            <div className="footer-social-links" role="group" aria-label="Damasa Academy social media">
+              {socialChannels.map((channel) => (
+                <a
+                  className="footer-social-link"
+                  href={channel.href}
+                  key={channel.name}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Damasa Academy on ${channel.name}`}
+                  title={channel.name}
+                >
+                  <Icon name={channel.icon} className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </footer>
