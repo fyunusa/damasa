@@ -706,6 +706,105 @@ h1 {
   line-height: 1.6;
 }
 
+.team-section {
+  background:
+    radial-gradient(ellipse at 88% 18%, rgba(196, 224, 222, 0.3), transparent 30rem),
+    var(--paper);
+}
+
+.team-heading {
+  max-width: 700px;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.team-card,
+.team-coming-soon {
+  display: flex;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 26px;
+  border: 1px solid rgba(23, 47, 58, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 12px 30px rgba(23, 47, 58, 0.045);
+}
+
+.team-avatar {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: linear-gradient(140deg, #e6f0ed, #efe5cc);
+  box-shadow: 0 5px 16px rgba(23, 47, 58, 0.1);
+  object-fit: cover;
+}
+
+.team-avatar-placeholder {
+  color: var(--gold-dark);
+  font-family: "Manrope", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.team-role {
+  margin-top: 20px;
+  color: var(--gold-dark);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.team-card h3,
+.team-coming-soon h3 {
+  margin: 8px 0 9px;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.team-card p,
+.team-coming-soon p {
+  max-width: 340px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.team-coming-soon {
+  justify-content: center;
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.team-coming-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--gold-dark);
+  background: rgba(189, 152, 83, 0.14);
+}
+
+.team-coming-soon .team-role {
+  margin-top: 18px;
+}
+
 .online-section {
   overflow: hidden;
   background:
@@ -1097,6 +1196,14 @@ h1 {
     min-height: initial;
   }
 
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team-coming-soon {
+    grid-column: 1 / -1;
+  }
+
   .hero-art-wrap {
     width: calc(100% - 24px);
     max-width: 510px;
@@ -1198,6 +1305,14 @@ h1 {
 
   .course-card {
     min-height: 205px;
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-coming-soon {
+    grid-column: auto;
   }
 
   .reason-row {

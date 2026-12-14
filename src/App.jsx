@@ -74,6 +74,23 @@ const studentPhotos = Array.from({ length: 9 }, (_, index) => ({
   alt: `Learner ${index + 1} studying Quran online from home`,
 }));
 
+const teamMembers = [
+  {
+    name: "Abdulmudallib Shuaibu",
+    role: "Chief Executive Officer",
+    initials: "AS",
+    photo: null,
+    bio: "Leads Damasa Academy’s vision and its commitment to a welcoming Quran learning experience.",
+  },
+  {
+    name: "Umar Farouk Yunusa",
+    role: "IT Manager",
+    initials: "UY",
+    photo: null,
+    bio: "Supports the technology that helps learners and teachers connect through online classes.",
+  },
+];
+
 function Icon({ name, className = "" }) {
   const shared = {
     className,
@@ -166,6 +183,31 @@ function Icon({ name, className = "" }) {
     <svg {...shared}>
       <path d="M5 12h14m-6-6 6 6-6 6" />
     </svg>
+  );
+}
+
+function TeamPortrait({ member }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  if (member.photo && !imageFailed) {
+    return (
+      <img
+        className="team-avatar"
+        src={member.photo}
+        alt={member.name}
+        width="480"
+        height="480"
+        loading="lazy"
+        decoding="async"
+        onError={() => setImageFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <div className="team-avatar team-avatar-placeholder" aria-hidden="true">
+      <span>{member.initials}</span>
+    </div>
   );
 }
 
@@ -346,6 +388,7 @@ function App() {
         >
           <a className="nav-link" href="#courses" onClick={() => setMenuOpen(false)}>Our courses</a>
           <a className="nav-link" href="#about" onClick={() => setMenuOpen(false)}>Why Damasa</a>
+          <a className="nav-link" href="#team" onClick={() => setMenuOpen(false)}>Our team</a>
           <a className="nav-link" href="#online-learning" onClick={() => setMenuOpen(false)}>Online learning</a>
           <a className="nav-link" href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
         </nav>
@@ -450,7 +493,7 @@ function App() {
             <span className="eyebrow">A little more than a lesson</span>
             <h2>Rooted in care.<br /><span className="heading-accent">Made for real life.</span></h2>
             <p>Good learning happens when you feel seen, supported and free to go at your own pace. That is the kind of space we strive to create.</p>
-            <a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer">Meet your learning team <span aria-hidden="true">→</span></a>
+            <a className="text-link" href="#team">Meet your learning team <span aria-hidden="true">→</span></a>
           </div>
           <div className="reasons-list">
             {reasons.map(([title, detail], index) => (
@@ -460,6 +503,34 @@ function App() {
                 <div><h3>{title}</h3><p>{detail}</p></div>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="team" className="team-section">
+        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-32 lg:px-12">
+          <div className="section-heading team-heading section-reveal">
+            <span className="eyebrow">Tutors &amp; academy team</span>
+            <h2>The people behind <span className="heading-accent">Damasa.</span></h2>
+            <p>Meet the team supporting our learners, with more instructor introductions coming soon.</p>
+          </div>
+          <div className="team-grid">
+            {teamMembers.map((member) => (
+              <article className="team-card section-reveal" key={member.name}>
+                <TeamPortrait member={member} />
+                <span className="team-role">{member.role}</span>
+                <h3>{member.name}</h3>
+                <p>{member.bio}</p>
+              </article>
+            ))}
+            <aside className="team-coming-soon section-reveal">
+              <span className="team-coming-icon" aria-hidden="true">
+                <Icon name="spark" className="h-6 w-6" />
+              </span>
+              <span className="team-role">Growing our teaching team</span>
+              <h3>More instructors joining soon</h3>
+              <p>We’ll add each instructor’s name, introduction, and photo or avatar as their details are confirmed.</p>
+            </aside>
           </div>
         </div>
       </section>
