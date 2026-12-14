@@ -28,6 +28,11 @@ const socialChannels = [
     href: "https://www.tiktok.com/@damasaacademy",
     icon: "tiktok",
   },
+  {
+    name: "X",
+    href: "https://x.com/damasaacademy",
+    icon: "x",
+  },
 ];
 
 const courses = [
@@ -147,6 +152,13 @@ function Icon({ name, className = "" }) {
       <svg {...shared}>
         <path d="M14 4v10.2a3.5 3.5 0 1 1-3-3.45" />
         <path d="M14 4c.5 2.3 2 3.8 4.5 4.2" />
+      </svg>
+    );
+  }
+  if (name === "x") {
+    return (
+      <svg {...shared} fill="currentColor" stroke="none">
+        <path d="M18.9 2h3.3L15 10.7 23.5 22h-6.7l-5.3-7L5.4 22H2.1l7.7-8.8L1.7 2h6.9l4.8 6.4L18.9 2Zm-1.2 18h1.8L7.6 3.9H5.7L17.7 20Z" />
       </svg>
     );
   }
@@ -550,6 +562,24 @@ function App() {
         <a href={whatsappUrl} className="button" target="_blank" rel="noreferrer">
           Message us on WhatsApp <Icon name="arrow" className="h-4 w-4" />
         </a>
+        <div className="social-follow">
+          <span>Follow us @damasaacademy</span>
+          <div className="social-links" role="group" aria-label="Damasa Academy social media">
+            {socialChannels.map((channel) => (
+              <a
+                className="social-link"
+                href={channel.href}
+                key={channel.name}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Damasa Academy on ${channel.name}`}
+                title={channel.name}
+              >
+                <Icon name={channel.icon} className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
+        </div>
       </section>
 
       <footer className="site-footer">
@@ -561,22 +591,6 @@ function App() {
           <p>Online Quran & Tajweed learning for kids and adults.</p>
           <div className="footer-contact">
             <a className="footer-handle" href={whatsappUrl} target="_blank" rel="noreferrer">+234 912 837 0920 <span>↗</span></a>
-            <span>Follow us @damasaacademy</span>
-            <div className="footer-social-links" role="group" aria-label="Damasa Academy social media">
-              {socialChannels.map((channel) => (
-                <a
-                  className="footer-social-link"
-                  href={channel.href}
-                  key={channel.name}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Damasa Academy on ${channel.name}`}
-                  title={channel.name}
-                >
-                  <Icon name={channel.icon} className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
           </div>
         </div>
       </footer>
