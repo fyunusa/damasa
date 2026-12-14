@@ -260,20 +260,14 @@ function App() {
           url: siteUrl,
           description:
             "Online Quran, Tajweed, Hifz and Arabic learning for kids aged 5+ and adults, with flexible classes and a free trial lesson.",
-          telephone: "+234 912 837 0920",
           image: `${siteUrl}images/damasa-group-learning.jpeg`,
           logo: `${siteUrl}favicon.svg`,
           sameAs: socialChannels.map((channel) => channel.href),
-          areaServed: [
-            "Nigeria",
-            "United Kingdom",
-            "United States",
-            "Canada",
-          ],
+          areaServed: "Worldwide",
           contactPoint: {
             "@type": "ContactPoint",
-            telephone: "+234 912 837 0920",
             contactType: "admissions",
+            url: whatsappUrl,
           },
         },
         {
@@ -599,7 +593,7 @@ function App() {
             <ul className="online-features">
               <li><span><Icon name="check" className="h-4 w-4" /></span>One-to-one attention or small groups</li>
               <li><span><Icon name="check" className="h-4 w-4" /></span>Morning, evening and weekend classes</li>
-              <li><span><Icon name="check" className="h-4 w-4" /></span>Learn from Nigeria, the UK, the US, Canada and beyond</li>
+              <li><span><Icon name="check" className="h-4 w-4" /></span>Learn from anywhere in the world</li>
             </ul>
             <a className="text-link" href={whatsappUrl} target="_blank" rel="noreferrer">
               Ask about online classes <Icon name="arrow" className="h-4 w-4" />
@@ -614,7 +608,7 @@ function App() {
             <span className="holiday-offer-label">Holiday bonus program</span>
             <h2 id="holiday-offer-title">Make the most of the break.<br /><span>Save 50%.</span></h2>
             <p>New students enrolling for 20 or more lesson hours per month get 50% off the full monthly package.</p>
-            <p className="holiday-offer-rates">Qualifying package rates: ₦500/hour in Nigeria or $1.50/hour internationally.</p>
+            <p className="holiday-offer-rates">Qualifying package rate: $1.50 per hour.</p>
             <a href={holidayOfferUrl} className="button button-light" target="_blank" rel="noreferrer">
               Ask about the holiday offer <Icon name="arrow" className="h-4 w-4" />
             </a>
@@ -637,9 +631,7 @@ function App() {
           </div>
           <div className="price-panel">
             <span className="price-label">PAY AS YOU LEARN</span>
-            <div className="price"><span className="currency">₦</span>1,000<span className="per"> / hour</span></div>
-            <div className="price-divider"><span>or</span></div>
-            <div className="international-price"><strong>$3</strong><span>per hour for<br />non-Nigerian learners</span></div>
+            <div className="price"><span className="currency">$</span>3<span className="per"> / hour</span></div>
             <p className="price-footnote">Your first trial lesson is free.</p>
           </div>
         </div>
@@ -681,7 +673,7 @@ function App() {
           </a>
           <p>Online Quran & Tajweed learning for kids and adults.</p>
           <div className="footer-contact">
-            <a className="footer-handle" href={whatsappUrl} target="_blank" rel="noreferrer">+234 912 837 0920 <span>↗</span></a>
+            <a className="footer-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer">Message us on WhatsApp <span>↗</span></a>
           </div>
         </div>
       </footer>

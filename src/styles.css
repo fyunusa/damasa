@@ -191,7 +191,7 @@ button:focus-visible {
 }
 
 .nav-link:hover,
-.footer-handle:hover {
+.footer-whatsapp:hover {
   color: var(--gold-dark);
 }
 
@@ -1137,43 +1137,6 @@ h1 {
   letter-spacing: 0;
 }
 
-.price-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 17px 0;
-  color: #8d8778;
-  font-size: 10px;
-}
-
-.price-divider::before,
-.price-divider::after {
-  height: 1px;
-  flex: 1;
-  background: rgba(134, 99, 52, 0.23);
-  content: "";
-}
-
-.international-price {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.international-price strong {
-  color: var(--ink);
-  font-family: "Manrope", sans-serif;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-
-.international-price span {
-  color: #687578;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
 .price-footnote {
   margin: 20px 0 0;
   color: #766b58;
@@ -1265,7 +1228,7 @@ h1 {
   font-size: 7px;
 }
 
-.footer-handle {
+.footer-whatsapp {
   color: var(--ink);
   font-size: 11px;
   font-weight: 700;
@@ -1278,7 +1241,7 @@ h1 {
   gap: 5px;
 }
 
-.footer-handle span {
+.footer-whatsapp span {
   color: var(--gold-dark);
 }
 
