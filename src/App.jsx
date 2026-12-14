@@ -6,6 +6,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 const whatsappUrl =
   "https://wa.me/2349128370920?text=Hello%20Damasa%20Academy!%20I%27d%20like%20to%20book%20a%20free%20trial%20lesson.";
+const holidayOfferUrl = `https://wa.me/2349128370920?text=${encodeURIComponent(
+  "Hello Damasa Academy! I'm a new student interested in the holiday offer for 20 or more lesson hours per month.",
+)}`;
 const publicSiteUrl = "https://damasa.netlify.app/";
 const socialChannels = [
   {
@@ -606,6 +609,23 @@ function App() {
       </section>
 
       <section id="pricing" className="pricing-section mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-32 lg:px-12">
+        <div id="holiday-offer" className="holiday-offer section-reveal" aria-labelledby="holiday-offer-title">
+          <div className="holiday-offer-copy">
+            <span className="holiday-offer-label">Holiday bonus program</span>
+            <h2 id="holiday-offer-title">Make the most of the break.<br /><span>Save 50%.</span></h2>
+            <p>New students enrolling for 20 or more lesson hours per month get 50% off the full monthly package.</p>
+            <p className="holiday-offer-rates">Qualifying package rates: ₦500/hour in Nigeria or $1.50/hour internationally.</p>
+            <a href={holidayOfferUrl} className="button button-light" target="_blank" rel="noreferrer">
+              Ask about the holiday offer <Icon name="arrow" className="h-4 w-4" />
+            </a>
+          </div>
+          <div className="holiday-offer-details" aria-label="Offer dates and eligibility">
+            <strong>50%</strong>
+            <span>OFF QUALIFYING PACKAGES</span>
+            <p>New students<br />20+ hours per month</p>
+            <small>December 2026 – January 2027</small>
+          </div>
+        </div>
         <div className="pricing-card section-reveal">
           <div className="pricing-copy">
             <span className="eyebrow">Simple, transparent pricing</span>
