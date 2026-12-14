@@ -162,13 +162,20 @@ button:focus-visible {
 }
 
 .brand-name strong {
+  display: flex;
+  align-items: baseline;
   font-family: "Manrope", sans-serif;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.07em;
 }
 
-.brand-name span {
+.brand-initial {
+  font-size: 1.45em;
+  line-height: 0.8;
+}
+
+.brand-name > span {
   margin-top: 4px;
   color: var(--gold-dark);
   font-size: 8px;
@@ -1030,7 +1037,7 @@ h1 {
   font-size: 16px;
 }
 
-.footer-brand span {
+.footer-brand > span {
   font-size: 7px;
 }
 

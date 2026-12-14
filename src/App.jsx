@@ -6,6 +6,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const whatsappUrl =
   "https://wa.me/2349128370920?text=Hello%20Damasa%20Academy!%20I%27d%20like%20to%20book%20a%20free%20trial%20lesson.";
+const publicSiteUrl = "https://damasa.netlify.app/";
 
 const courses = [
   {
@@ -110,7 +111,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const siteUrl = `${window.location.origin}/`;
+    const siteUrl = publicSiteUrl;
     const canonical = document.querySelector('link[rel="canonical"]');
     const openGraphUrl = document.querySelector('meta[property="og:url"]');
     const openGraphImage = document.querySelector('meta[property="og:image"]');
@@ -267,7 +268,7 @@ function App() {
             <Icon name="book" className="h-6 w-6" />
           </span>
           <span className="brand-name">
-            <strong>damasa</strong>
+            <strong><span className="brand-initial">D</span>amasa</strong>
             <span>ACADEMY</span>
           </span>
         </a>
@@ -500,7 +501,7 @@ function App() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-7 text-center sm:px-8 md:flex-row md:text-left lg:px-12">
           <a href="#home" className="flex items-center gap-3" aria-label="Damasa Academy home">
             <span className="brand-mark footer-mark" aria-hidden="true"><Icon name="book" className="h-5 w-5" /></span>
-            <span className="brand-name footer-brand"><strong>damasa</strong><span>ACADEMY</span></span>
+            <span className="brand-name footer-brand"><strong><span className="brand-initial">D</span>amasa</strong><span>ACADEMY</span></span>
           </a>
           <p>Online Quran & Tajweed learning for kids and adults.</p>
           <div className="footer-contact">
