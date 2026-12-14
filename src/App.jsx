@@ -6,8 +6,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 const whatsappUrl =
   "https://wa.me/2349128370920?text=Hello%20Damasa%20Academy!%20I%27d%20like%20to%20book%20a%20free%20trial%20lesson.";
+const quoteUrl = `https://wa.me/2349128370920?text=${encodeURIComponent(
+  "Hello Damasa Academy! I'd like a personalized monthly tuition quote based on my preferred lesson hours and budget.",
+)}`;
 const holidayOfferUrl = `https://wa.me/2349128370920?text=${encodeURIComponent(
-  "Hello Damasa Academy! I'm a new student interested in the holiday offer for 20 or more lesson hours per month.",
+  "Hello Damasa Academy! I'm a new student interested in the holiday offer. Please share a discounted monthly quote based on my preferred lesson hours and budget.",
 )}`;
 const publicSiteUrl = "https://damasa.netlify.app/";
 const socialChannels = [
@@ -607,32 +610,32 @@ function App() {
           <div className="holiday-offer-copy">
             <span className="holiday-offer-label">Holiday bonus program</span>
             <h2 id="holiday-offer-title">Make the most of the break.<br /><span>Save 50%.</span></h2>
-            <p>New students enrolling for 20 or more lesson hours per month get 50% off the full monthly package.</p>
-            <p className="holiday-offer-rates">Qualifying package rate: $1.50 per hour.</p>
+            <p>New students enrolling for 20 or more lesson hours per month get 50% off their personalized monthly tuition quote.</p>
+            <p className="holiday-offer-quote-note">Share your preferred hours and budget to receive a custom quote.</p>
             <a href={holidayOfferUrl} className="button button-light" target="_blank" rel="noreferrer">
-              Ask about the holiday offer <Icon name="arrow" className="h-4 w-4" />
+              Get your holiday quote <Icon name="arrow" className="h-4 w-4" />
             </a>
           </div>
           <div className="holiday-offer-details" aria-label="Offer dates and eligibility">
             <strong>50%</strong>
-            <span>OFF QUALIFYING PACKAGES</span>
+            <span>OFF CUSTOM MONTHLY TUITION</span>
             <p>New students<br />20+ hours per month</p>
-            <small>December 2026 – January 2027</small>
+            <small>December 2026 – January 2027 only</small>
           </div>
         </div>
         <div className="pricing-card section-reveal">
           <div className="pricing-copy">
             <span className="eyebrow">Simple, transparent pricing</span>
             <h2>A small step.<br /><span className="heading-accent">A lasting connection.</span></h2>
-            <p>Choose a class time that works for you, and let’s make your learning journey personal.</p>
-            <a href={whatsappUrl} className="button" target="_blank" rel="noreferrer">
-              Ask about a free trial <Icon name="arrow" className="h-4 w-4" />
+            <p>Registration is $3. Monthly tuition is quoted to match your preferred lesson hours and budget.</p>
+            <a href={quoteUrl} className="button" target="_blank" rel="noreferrer">
+              Get a personalized quote <Icon name="arrow" className="h-4 w-4" />
             </a>
           </div>
           <div className="price-panel">
-            <span className="price-label">PAY AS YOU LEARN</span>
-            <div className="price"><span className="currency">$</span>3<span className="per"> / hour</span></div>
-            <p className="price-footnote">Your first trial lesson is free.</p>
+            <span className="price-label">ENROLLMENT / REGISTRATION FEE</span>
+            <div className="price"><span className="currency">$</span>3</div>
+            <p className="price-footnote">Ask us for a monthly quote based on your schedule and budget.</p>
           </div>
         </div>
       </section>
