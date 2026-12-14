@@ -76,7 +76,7 @@ const studentPhotos = Array.from({ length: 9 }, (_, index) => ({
 
 const teamMembers = [
   {
-    name: "Abdulmudallib Shuaibu",
+    name: "Abdulmudallib Salihu",
     role: "Chief Executive Officer",
     initials: "AS",
     photo: null,
