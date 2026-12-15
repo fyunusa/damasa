@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { quotePricing } from "./quotePricing.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const whatsappUrl =
   "https://wa.me/2349128370920?text=Hello%20Damasa%20Academy!%20I%27d%20like%20to%20book%20a%20free%20trial%20lesson.";
-const quoteUrl = `https://wa.me/2349128370920?text=${encodeURIComponent(
-  "Hello Damasa Academy! I'd like a personalized monthly tuition quote based on my preferred lesson hours and budget.",
-)}`;
-const holidayOfferUrl = `https://wa.me/2349128370920?text=${encodeURIComponent(
-  "Hello Damasa Academy! I'm a new student interested in the holiday offer. Please share a discounted monthly quote based on my preferred lesson hours and budget.",
-)}`;
 const publicSiteUrl = "https://damasa.netlify.app/";
 const socialChannels = [
   {
@@ -217,7 +212,399 @@ function TeamPortrait({ member }) {
   );
 }
 
-function App() {
+const weekdays = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+const formatCurrency = (amount) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: quotePricing.currency,
+    maximumFractionDigits: 2,
+  }).format(amount);
+
+function findDiscount(tiers, value, thresholdKey) {
+  return tiers
+    .filter((tier) => value >= tier[thresholdKey])
+    .sort((a, b) => b.percent - a.percent)[0] ?? null;
+}
+
+function isWithinOfferDates(offer) {
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  return today >= offer.startsOn && today <= offer.endsOn;
+}
+
+function formatOfferEndDate(dateString) {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${dateString}T00:00:00`));
+}
+
+function QuotePage() {
+  const holidayLink = new URLSearchParams(window.location.search).get("offer") === "holiday";
+  const [programmeHours, setProgrammeHours] = useState({
+    "quran-reading": quotePricing.defaultMonthlyHoursPerProgramme,
+  });
+  const [selectedDays, setSelectedDays] = useState([]);
+  const [studentCount, setStudentCount] = useState(1);
+  const [isNewStudent, setIsNewStudent] = useState(holidayLink);
+  const [monthlyBudget, setMonthlyBudget] = useState("");
+
+  useEffect(() => {
+    document.title = "Get an Estimated Quote | Damasa Academy";
+    const description = document.querySelector('meta[name="description"]');
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (description) {
+      description.content =
+        "Build a learning plan and get an estimated monthly tuition quote from Damasa Academy.";
+    }
+    if (canonical) canonical.href = `${publicSiteUrl}quote`;
+  }, []);
+
+  const selectedProgrammes = quotePricing.programmes.filter(
+    (programme) => programmeHours[programme.id] > 0,
+  );
+  const hoursPerStudent = selectedProgrammes.reduce(
+    (total, programme) => total + programmeHours[programme.id],
+    0,
+  );
+  const tuitionPerStudent = selectedProgrammes.reduce(
+    (total, programme) =>
+      total + programmeHours[programme.id] * programme.ratePerHour,
+    0,
+  );
+  const standardHourDiscount = findDiscount(
+    quotePricing.monthlyHourDiscounts,
+    hoursPerStudent,
+    "minimumHoursPerStudent",
+  );
+  const groupDiscount = findDiscount(
+    quotePricing.groupDiscounts,
+    studentCount,
+    "minimumStudents",
+  );
+  const selectedDiscount =
+    [standardHourDiscount, groupDiscount]
+      .filter(Boolean)
+      .sort((a, b) => b.percent - a.percent)[0] ?? null;
+  const grossMonthlyTuition = tuitionPerStudent * studentCount;
+  const discountAmount = selectedDiscount
+    ? grossMonthlyTuition * (selectedDiscount.percent / 100)
+    : 0;
+  const estimatedMonthlyTuition = grossMonthlyTuition - discountAmount;
+  const registrationWaived =
+    studentCount >= quotePricing.registrationFeeWaivedFromStudents;
+  const registrationTotal = registrationWaived
+    ? 0
+    : quotePricing.registrationFeePerStudent * studentCount;
+  const estimatedFirstMonthTotal =
+    estimatedMonthlyTuition + registrationTotal;
+  const offerIsActive = isWithinOfferDates(quotePricing.holidayOffer);
+  const holidayOfferApplies =
+    offerIsActive &&
+    isNewStudent &&
+    quotePricing.holidayOffer.newStudentsOnly;
+  const canSendEstimate = selectedProgrammes.length > 0 && hoursPerStudent > 0;
+
+  const toggleProgramme = (programmeId) => {
+    setProgrammeHours((current) => {
+      if (current[programmeId]) {
+        const next = { ...current };
+        delete next[programmeId];
+        return next;
+      }
+
+      return {
+        ...current,
+        [programmeId]: quotePricing.defaultMonthlyHoursPerProgramme,
+      };
+    });
+  };
+
+  const toggleDay = (day) => {
+    setSelectedDays((current) =>
+      current.includes(day)
+        ? current.filter((selectedDay) => selectedDay !== day)
+        : [...current, day],
+    );
+  };
+
+  const quoteMessage = [
+    "Hello Damasa Academy! I used the online quote estimator.",
+    `Programmes: ${selectedProgrammes.map((programme) => programme.name).join(", ")}`,
+    `Hours per student per month: ${selectedProgrammes
+      .map(
+        (programme) =>
+          `${programme.name} ${programmeHours[programme.id]}h`,
+      )
+      .join(", ")}`,
+    `Number of students: ${studentCount}`,
+    `Preferred days: ${selectedDays.length ? selectedDays.join(", ") : "Flexible"}`,
+    `Estimated monthly tuition: ${formatCurrency(estimatedMonthlyTuition)}`,
+    `Registration fee: ${
+      registrationWaived
+        ? "Waived for this group"
+        : formatCurrency(registrationTotal)
+    }`,
+    `Estimated first-month total: ${formatCurrency(estimatedFirstMonthTotal)}`,
+    monthlyBudget ? `Target monthly budget: ${formatCurrency(Number(monthlyBudget))}` : "",
+    holidayOfferApplies
+      ? "Please also confirm whether I qualify for the seasonal holiday offer."
+      : "",
+    "Please confirm the final quote, schedule, and any discounts with a facilitator.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const sendEstimateUrl = `https://wa.me/2349128370920?text=${encodeURIComponent(quoteMessage)}`;
+
+  return (
+    <main className="quote-page">
+      <a className="skip-link" href="#quote-form">Skip to quote form</a>
+      <header className="quote-header mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+        <a href="/" className="flex items-center gap-3" aria-label="Damasa Academy home">
+          <span className="brand-mark" aria-hidden="true">
+            <Icon name="book" className="h-6 w-6" />
+          </span>
+          <span className="brand-name">
+            <strong><span className="brand-initial">D</span>amasa</strong>
+            <span>ACADEMY</span>
+          </span>
+        </a>
+        <a className="quote-back-link" href="/">Back to homepage</a>
+      </header>
+
+      <section className="quote-intro mx-auto max-w-7xl px-5 pb-10 pt-8 sm:px-8 lg:px-12">
+        <span className="eyebrow">A learning plan made for you</span>
+        <h1>Build your plan.<br /><span className="heading-accent">See your estimate.</span></h1>
+        <p>Choose your programmes, monthly hours and preferred days. Your estimate updates as you go.</p>
+        <div className="quote-steps" aria-label="Quote steps">
+          <span><b>01</b> Choose programmes</span>
+          <span><b>02</b> Set your schedule</span>
+          <span><b>03</b> Review estimate</span>
+        </div>
+      </section>
+
+      <div className="quote-layout mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:px-12">
+        <form
+          id="quote-form"
+          className="quote-form"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <section className="quote-step-card">
+            <div className="quote-section-heading">
+              <span className="quote-step-number">01</span>
+              <div>
+                <h2>What would you like to learn?</h2>
+                <p>Select programmes and set each one’s monthly hours. Those hours apply to every student in this quote.</p>
+              </div>
+            </div>
+            <div className="quote-programme-list">
+              {quotePricing.programmes.map((programme) => {
+                const isSelected = programmeHours[programme.id] > 0;
+                return (
+                  <article
+                    className={`quote-programme${isSelected ? " is-selected" : ""}`}
+                    key={programme.id}
+                  >
+                    <label className="quote-programme-choice">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleProgramme(programme.id)}
+                      />
+                      <span className="quote-checkmark" aria-hidden="true"><Icon name="check" className="h-4 w-4" /></span>
+                      <span className="quote-programme-copy">
+                        <strong>{programme.name}</strong>
+                        <small>{programme.description}</small>
+                      </span>
+                    </label>
+                    <span className="quote-rate">{formatCurrency(programme.ratePerHour)}<small> / lesson hour</small></span>
+                    {isSelected && (
+                      <label className="quote-hours-field">
+                        <span>Hours per month, per student</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max={quotePricing.maxMonthlyHoursPerProgramme}
+                          step="1"
+                          value={programmeHours[programme.id]}
+                          aria-label={`${programme.name} lesson hours per month per student`}
+                          onChange={(event) => {
+                            const value = Number(event.target.value);
+                            if (
+                              Number.isInteger(value) &&
+                              value >= 1 &&
+                              value <= quotePricing.maxMonthlyHoursPerProgramme
+                            ) {
+                              setProgrammeHours((current) => ({
+                                ...current,
+                                [programme.id]: value,
+                              }));
+                            }
+                          }}
+                        />
+                      </label>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+            <p className="quote-helper">
+              Monthly tuition is estimated from the selected hours for each programme.
+            </p>
+          </section>
+
+          <section className="quote-step-card">
+            <div className="quote-section-heading">
+              <span className="quote-step-number">02</span>
+              <div>
+                <h2>Choose your preferred days</h2>
+                <p>These are scheduling preferences. A facilitator will confirm availability.</p>
+              </div>
+            </div>
+            <div className="quote-day-picker" role="group" aria-label="Preferred lesson days">
+              {weekdays.map((day) => (
+                <button
+                  className={`quote-day${selectedDays.includes(day) ? " is-selected" : ""}`}
+                  key={day}
+                  type="button"
+                  aria-label={day}
+                  aria-pressed={selectedDays.includes(day)}
+                  onClick={() => toggleDay(day)}
+                >
+                  {day.slice(0, 3)}
+                </button>
+              ))}
+            </div>
+            <label className="quote-input-label" htmlFor="student-count">
+              How many students are enrolling together?
+            </label>
+            <select
+              id="student-count"
+              className="quote-select"
+              value={studentCount}
+              onChange={(event) => setStudentCount(Number(event.target.value))}
+            >
+              {Array.from({ length: 10 }, (_, index) => index + 1).map((count) => (
+                <option key={count} value={count}>
+                  {count} {count === 1 ? "student" : "students"}
+                </option>
+              ))}
+            </select>
+            <label className="quote-new-student">
+              <input
+                type="checkbox"
+                checked={isNewStudent}
+                onChange={(event) => setIsNewStudent(event.target.checked)}
+              />
+              <span>These are new students to Damasa Academy</span>
+            </label>
+            <label className="quote-input-label" htmlFor="monthly-budget">
+              Target monthly budget per student <small>(optional)</small>
+            </label>
+            <div className="quote-budget-input">
+              <span aria-hidden="true">$</span>
+              <input
+                id="monthly-budget"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Your comfortable budget"
+                value={monthlyBudget}
+                onChange={(event) => setMonthlyBudget(event.target.value)}
+              />
+            </div>
+          </section>
+        </form>
+
+        <aside className="quote-summary" aria-live="polite">
+          <div className="quote-summary-card">
+            <span className="quote-summary-label">Your estimate</span>
+            {canSendEstimate ? (
+              <>
+                <h2 className="quote-estimate-value" key={`${estimatedFirstMonthTotal}-${studentCount}`}>
+                  {formatCurrency(estimatedFirstMonthTotal)}
+                </h2>
+                <p className="quote-summary-caption">estimated first-month total</p>
+                <div className="quote-breakdown">
+                  <div><span>Tuition before discount</span><strong>{formatCurrency(grossMonthlyTuition)}</strong></div>
+                  {selectedDiscount && (
+                    <div className="quote-discount-line">
+                      <span>{selectedDiscount.percent}% estimate discount · {selectedDiscount.label}</span>
+                      <strong>−{formatCurrency(discountAmount)}</strong>
+                    </div>
+                  )}
+                  <div><span>After standard discount</span><strong>{formatCurrency(estimatedMonthlyTuition)} / month</strong></div>
+                  <div>
+                    <span>Registration fee{registrationWaived ? " · waived for 3+" : ` · ${studentCount} ${studentCount === 1 ? "student" : "students"}`}</span>
+                    <strong>{registrationWaived ? "Waived" : formatCurrency(registrationTotal)}</strong>
+                  </div>
+                </div>
+                <p className="quote-monthly-total">
+                  Estimated ongoing monthly tuition: <strong>{formatCurrency(estimatedMonthlyTuition)}</strong>
+                </p>
+              </>
+            ) : (
+              <div className="quote-empty-state">
+                <span aria-hidden="true">✦</span>
+                <h2>Your estimate starts here</h2>
+                <p>Select at least one programme to see a tailored estimate.</p>
+              </div>
+            )}
+
+            {offerIsActive && (
+              <div className={`quote-holiday-note${holidayOfferApplies ? " is-eligible" : ""}`}>
+                <strong>{holidayOfferApplies ? "Holiday offer may apply" : "Holiday offer available for new students"}</strong>
+                <p>
+                  {quotePricing.holidayOffer.percent}% off tuition for up to {quotePricing.holidayOffer.maximumDiscountedHoursPerStudent} lesson hours per student, through {formatOfferEndDate(quotePricing.holidayOffer.endsOn)}.
+                  This is not included above; a facilitator will confirm eligibility.
+                </p>
+              </div>
+            )}
+
+            <p className="quote-disclaimer">
+              This is a planning estimate based on starter rates and one applicable standard discount.
+              Final tuition, schedule and any additional discounts are confirmed with a facilitator.
+            </p>
+            {canSendEstimate && (
+              <a
+                className="button quote-submit-button"
+                href={sendEstimateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Review with a facilitator on WhatsApp <Icon name="arrow" className="h-4 w-4" />
+              </a>
+            )}
+          </div>
+          <p className="quote-privacy-note">
+            No booking is made yet. Share your estimate with us to discuss the right plan.
+          </p>
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+export default function App() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  return path === "/quote" ? <QuotePage /> : <HomePage />;
+}
+
+function HomePage() {
   const pageRef = useRef(null);
   const [activeStudent, setActiveStudent] = useState(
     () => Math.floor(Math.random() * studentPhotos.length),
@@ -392,10 +779,10 @@ function App() {
           <a className="nav-link" href="#online-learning" onClick={() => setMenuOpen(false)}>Online learning</a>
           <a className="nav-link" href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
         </nav>
-        <a className="button button-small" href={whatsappUrl} target="_blank" rel="noreferrer">
-          Book a free trial <Icon name="arrow" className="h-4 w-4" />
+        <a className="button button-small" href="/quote">
+          Get an estimated quote <Icon name="arrow" className="h-4 w-4" />
         </a>
-        <a className="mobile-book" href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="Book a free trial on WhatsApp">
+        <a className="mobile-book" href="/quote" aria-label="Get an estimated quote">
           <Icon name="arrow" className="h-5 w-5" />
         </a>
         <button
@@ -424,6 +811,7 @@ function App() {
               Try a free lesson <Icon name="arrow" className="h-4 w-4" />
             </a>
             <a className="text-link" href="#courses">Explore our courses <span aria-hidden="true">↓</span></a>
+            <a className="text-link" href="/quote">Get an estimated quote <span aria-hidden="true">→</span></a>
           </div>
           <div className="hero-trust">
             <span className="trust-icon"><Icon name="check" className="h-4 w-4" /></span>
@@ -612,8 +1000,8 @@ function App() {
             <h2 id="holiday-offer-title">Make the most of the break.<br /><span>Save 50%.</span></h2>
             <p>New students get 50% off their personalized monthly tuition quote for up to 20 lesson hours per student.</p>
             <p className="holiday-offer-quote-note">Share your preferred hours and budget to receive a custom quote.</p>
-            <a href={holidayOfferUrl} className="button button-light" target="_blank" rel="noreferrer">
-              Get your holiday quote <Icon name="arrow" className="h-4 w-4" />
+            <a href="/quote?offer=holiday" className="button button-light">
+              Estimate your holiday package <Icon name="arrow" className="h-4 w-4" />
             </a>
           </div>
           <div className="holiday-offer-details" aria-label="Offer dates and eligibility">
@@ -629,8 +1017,8 @@ function App() {
             <span className="eyebrow">Simple, transparent pricing</span>
             <h2>A small step.<br /><span className="heading-accent">A lasting connection.</span></h2>
             <p>Registration is $3 per student, waived when 3 or more students enroll together. Monthly tuition is quoted to match your preferred lesson hours and budget.</p>
-            <a href={quoteUrl} className="button" target="_blank" rel="noreferrer">
-              Get a personalized quote <Icon name="arrow" className="h-4 w-4" />
+            <a href="/quote" className="button">
+              Get an estimated quote <Icon name="arrow" className="h-4 w-4" />
             </a>
           </div>
           <div className="price-panel">
@@ -684,5 +1072,3 @@ function App() {
     </main>
   );
 }
-
-export default App;
