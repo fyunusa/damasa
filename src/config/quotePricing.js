@@ -2,6 +2,7 @@ export const quotePricing = {
   currency: "USD",
   registrationFeePerStudent: 3,
   registrationFeeWaivedFromStudents: 3,
+  minimumMonthlyHoursPerStudent: 4,
   defaultMonthlyHoursPerProgramme: 4,
   maxMonthlyHoursPerProgramme: 40,
   programmes: [
@@ -9,25 +10,25 @@ export const quotePricing = {
       id: "quran-reading",
       name: "Quran reading",
       description: "Build fluency and confidence in Quran recitation.",
-      ratePerFourHours: 1,
+      ratePerHour: 0.5,
     },
     {
       id: "tajweed",
       name: "Tajweed",
       description: "Learn the rules of clear, careful recitation.",
-      ratePerFourHours: 1,
+      ratePerHour: 0.5,
     },
     {
       id: "hifz",
       name: "Hifz",
       description: "Work toward memorisation at a supportive pace.",
-      ratePerFourHours: 1,
+      ratePerHour: 0.5,
     },
     {
       id: "arabic",
       name: "Arabic",
       description: "Learn Arabic letters, reading and foundations.",
-      ratePerFourHours: 1,
+      ratePerHour: 0.5,
     },
   ],
   monthlyHourDiscounts: [

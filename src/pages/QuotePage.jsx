@@ -79,10 +79,13 @@ export default function QuotePage() {
     (total, programme) => total + programmeHours[programme.id],
     0,
   );
+  const hoursNeededToMeetMinimum = Math.max(
+    0,
+    quotePricing.minimumMonthlyHoursPerStudent - hoursPerStudent,
+  );
   const tuitionPerStudent = selectedProgrammes.reduce(
     (total, programme) =>
-      total +
-      (programmeHours[programme.id] / 4) * programme.ratePerFourHours,
+      total + programmeHours[programme.id] * programme.ratePerHour,
     0,
   );
   const standardHourDiscount = findDiscount(
@@ -116,8 +119,15 @@ export default function QuotePage() {
     offerIsActive &&
     isNewStudent &&
     quotePricing.holidayOffer.newStudentsOnly;
-  const canSendEstimate = selectedProgrammes.length > 0 && hoursPerStudent > 0;
-  const canContinue = currentStep !== 1 || selectedProgrammes.length > 0;
+  const canSendEstimate =
+    selectedProgrammes.length > 0 &&
+    hoursPerStudent >= quotePricing.minimumMonthlyHoursPerStudent;
+  const canContinue =
+    currentStep === 1
+      ? selectedProgrammes.length > 0
+      : currentStep === 2
+        ? hoursPerStudent >= quotePricing.minimumMonthlyHoursPerStudent
+        : false;
 
   const toggleProgramme = (programmeId) => {
     setProgrammeHours((current) => {
@@ -243,13 +253,13 @@ export default function QuotePage() {
                           <small>{programme.description}</small>
                         </span>
                       </label>
-                      <span className="quote-rate">{formatCurrency(programme.ratePerFourHours)}<small> / 4 monthly hours</small></span>
+                      <span className="quote-rate">{formatCurrency(programme.ratePerHour)}<small> / lesson hour</small></span>
                     </article>
                   );
                 })}
               </div>
               <p className="quote-helper">
-                Starter estimate: $1 per 4 lesson hours per programme. Final tuition is confirmed by a facilitator.
+                Starter estimate: $0.50 per lesson hour. A plan needs at least 4 hours monthly per student ($2 base tuition before discounts). Final tuition is confirmed by a facilitator.
               </p>
             </section>
           )}
@@ -269,7 +279,7 @@ export default function QuotePage() {
                     <article className="quote-programme is-selected" key={programme.id}>
                       <div className="quote-programme-copy">
                         <strong>{programme.name}</strong>
-                        <small>{formatCurrency(programme.ratePerFourHours)} per 4 lesson hours</small>
+                        <small>{formatCurrency(programme.ratePerHour)} per lesson hour</small>
                       </div>
                       <label className="quote-hours-field">
                         <span>Hours per month, per student</span>
@@ -301,6 +311,11 @@ export default function QuotePage() {
                 <p className="quote-helper">
                   Your estimated tuition updates as you adjust the monthly hours.
                 </p>
+                {hoursNeededToMeetMinimum > 0 && (
+                  <p className="quote-minimum-warning" role="alert">
+                    Add at least {hoursNeededToMeetMinimum} more lesson {hoursNeededToMeetMinimum === 1 ? "hour" : "hours"} per student each month to continue.
+                  </p>
+                )}
               </section>
 
               <section className="quote-step-card">
@@ -380,7 +395,10 @@ export default function QuotePage() {
                 {selectedProgrammes.map((programme) => (
                   <div className="quote-review-row" key={programme.id}>
                     <span>{programme.name}</span>
-                    <strong>{programmeHours[programme.id]} hours / month per student</strong>
+                    <strong>
+                      {programmeHours[programme.id]}{" "}
+                      {programmeHours[programme.id] === 1 ? "hour" : "hours"} / month per student
+                    </strong>
                   </div>
                 ))}
                 <div className="quote-review-row">
@@ -468,7 +486,11 @@ export default function QuotePage() {
               <div className="quote-empty-state">
                 <span aria-hidden="true">✦</span>
                 <h2>Your estimate starts here</h2>
-                <p>Select at least one programme to see a tailored estimate.</p>
+                <p>
+                  {selectedProgrammes.length > 0
+                    ? `Choose at least ${quotePricing.minimumMonthlyHoursPerStudent} lesson hours per student each month to continue.`
+                    : "Select at least one programme to see a tailored estimate."}
+                </p>
               </div>
             )}
 

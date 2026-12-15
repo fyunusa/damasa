@@ -1645,6 +1645,14 @@ h1 {
   line-height: 1.6;
 }
 
+.quote-minimum-warning {
+  margin: 9px 0 0;
+  color: #9b4d3e;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
 .quote-step-actions {
   display: flex;
   min-height: 52px;
