@@ -610,7 +610,7 @@ function App() {
           <div className="holiday-offer-copy">
             <span className="holiday-offer-label">Holiday bonus program</span>
             <h2 id="holiday-offer-title">Make the most of the break.<br /><span>Save 50%.</span></h2>
-            <p>New students enrolling for 20 or more lesson hours per month get 50% off their personalized monthly tuition quote.</p>
+            <p>New students get 50% off their personalized monthly tuition quote for up to 20 lesson hours per student.</p>
             <p className="holiday-offer-quote-note">Share your preferred hours and budget to receive a custom quote.</p>
             <a href={holidayOfferUrl} className="button button-light" target="_blank" rel="noreferrer">
               Get your holiday quote <Icon name="arrow" className="h-4 w-4" />
@@ -619,7 +619,8 @@ function App() {
           <div className="holiday-offer-details" aria-label="Offer dates and eligibility">
             <strong>50%</strong>
             <span>OFF CUSTOM MONTHLY TUITION</span>
-            <p>New students<br />20+ hours per month</p>
+            <p>Up to 20 lesson hours<br />per student</p>
+            <small>Registration fee waived for 3+ students</small>
             <small>December 2026 – January 2027 only</small>
           </div>
         </div>
@@ -627,15 +628,15 @@ function App() {
           <div className="pricing-copy">
             <span className="eyebrow">Simple, transparent pricing</span>
             <h2>A small step.<br /><span className="heading-accent">A lasting connection.</span></h2>
-            <p>Registration is $3. Monthly tuition is quoted to match your preferred lesson hours and budget.</p>
+            <p>Registration is $3 per student, waived when 3 or more students enroll together. Monthly tuition is quoted to match your preferred lesson hours and budget.</p>
             <a href={quoteUrl} className="button" target="_blank" rel="noreferrer">
               Get a personalized quote <Icon name="arrow" className="h-4 w-4" />
             </a>
           </div>
           <div className="price-panel">
-            <span className="price-label">ENROLLMENT / REGISTRATION FEE</span>
+            <span className="price-label">REGISTRATION FEE PER STUDENT</span>
             <div className="price"><span className="currency">$</span>3</div>
-            <p className="price-footnote">Ask us for a monthly quote based on your schedule and budget.</p>
+            <p className="price-footnote">Waived when 3 or more students enroll together.</p>
           </div>
         </div>
       </section>
