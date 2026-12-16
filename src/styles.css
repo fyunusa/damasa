@@ -1723,6 +1723,88 @@ h1 {
   margin-top: 17px;
 }
 
+.quote-qr-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid rgba(189, 152, 83, 0.35);
+  border-radius: 6px;
+  background: rgba(189, 152, 83, 0.07);
+}
+
+.quote-qr-copy {
+  max-width: 330px;
+}
+
+.quote-qr-copy h3 {
+  margin: 8px 0;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.quote-qr-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.quote-qr-code {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 7px;
+  padding: 7px;
+  border-radius: 5px;
+  background: white;
+}
+
+.quote-qr-code svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.quote-qr-link {
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.quote-qr-link:hover {
+  color: var(--gold-dark);
+}
+
+.quote-shared-card {
+  align-self: start;
+}
+
+.quote-share-invalid {
+  grid-column: 1 / -1;
+}
+
+.quote-share-invalid h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 18px;
+}
+
+.quote-share-invalid p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
 .quote-day-picker {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1987,6 +2069,13 @@ h1 {
 
   .quote-progress-heading {
     font-size: 9px;
+  }
+
+  .quote-qr-panel {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 17px;
+    padding: 16px;
   }
 
   .quote-day-picker {

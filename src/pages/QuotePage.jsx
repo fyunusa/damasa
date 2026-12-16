@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import Icon from "../components/Icon.jsx";
 import { createWhatsAppUrl, publicSiteUrl } from "../config/site.js";
 import { quotePricing } from "../config/quotePricing.js";
@@ -50,8 +51,209 @@ function formatOfferEndDate(dateString) {
   }).format(new Date(`${dateString}T00:00:00`));
 }
 
+function parseSharedQuote(encodedQuote) {
+  try {
+    const quote = JSON.parse(encodedQuote);
+    const createdDate = new Date(`${quote.createdOn}T00:00:00`);
+    const programmeIds = new Set(quotePricing.programmes.map(({ id }) => id));
+    const uniqueProgrammeIds = new Set(
+      Array.isArray(quote.programmes)
+        ? quote.programmes.map(({ id }) => id)
+        : [],
+    );
+    const validProgrammes =
+      Array.isArray(quote.programmes) &&
+      quote.programmes.length > 0 &&
+      quote.programmes.length <= quotePricing.programmes.length &&
+      quote.programmes.every(
+        ({ id, hours }) =>
+          programmeIds.has(id) &&
+          Number.isInteger(hours) &&
+          hours >= 1 &&
+          hours <= quotePricing.maxMonthlyHoursPerProgramme,
+      ) &&
+      uniqueProgrammeIds.size === quote.programmes.length;
+    const totalHours = validProgrammes
+      ? quote.programmes.reduce((total, { hours }) => total + hours, 0)
+      : 0;
+    const validDays =
+      Array.isArray(quote.days) &&
+      quote.days.length <= weekdays.length &&
+      quote.days.every((day) => weekdays.includes(day)) &&
+      new Set(quote.days).size === quote.days.length;
+    const validAmounts = [
+      quote.grossMonthlyTuition,
+      quote.estimatedMonthlyTuition,
+      quote.registrationTotal,
+      quote.estimatedFirstMonthTotal,
+    ].every((amount) => Number.isFinite(amount) && amount >= 0);
+    const validDiscount =
+      quote.discount === null ||
+      (Number.isFinite(quote.discount?.percent) &&
+        quote.discount.percent >= 0 &&
+        quote.discount.percent <= 100 &&
+        typeof quote.discount.label === "string");
+    const validBudget =
+      quote.monthlyBudget === null ||
+      (Number.isFinite(quote.monthlyBudget) && quote.monthlyBudget >= 0);
+
+    if (
+      quote.version !== 1 ||
+      typeof quote.createdOn !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(quote.createdOn) ||
+      Number.isNaN(createdDate.getTime()) ||
+      !validProgrammes ||
+      totalHours < quotePricing.minimumMonthlyHoursPerStudent ||
+      !validDays ||
+      !Number.isInteger(quote.studentCount) ||
+      quote.studentCount < 1 ||
+      quote.studentCount > 10 ||
+      !validAmounts ||
+      !validDiscount ||
+      !validBudget ||
+      typeof quote.registrationWaived !== "boolean"
+    ) {
+      return null;
+    }
+
+    return quote;
+  } catch {
+    return null;
+  }
+}
+
+function SharedQuotePage({ quote }) {
+  const whatsappUrl = createWhatsAppUrl(
+    "Hello Damasa Academy! I’ve reviewed my quote and would like to discuss it with a facilitator. Please guide me through the next steps.",
+  );
+  const createdDate = quote
+    ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(
+        new Date(`${quote.createdOn}T00:00:00`),
+      )
+    : null;
+
+  return (
+    <main className="quote-page">
+      <header className="quote-header mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+        <a href="/" className="flex items-center gap-3" aria-label="Damasa Academy home">
+          <span className="brand-mark" aria-hidden="true">
+            <Icon name="book" className="h-6 w-6" />
+          </span>
+          <span className="brand-name">
+            <strong><span className="brand-initial">D</span>amasa</strong>
+            <span>ACADEMY</span>
+          </span>
+        </a>
+        <a className="quote-back-link" href="/quote">Create a quote</a>
+      </header>
+
+      <section className="quote-intro mx-auto max-w-7xl px-5 pb-10 pt-8 sm:px-8 lg:px-12">
+        <span className="eyebrow">Damasa Academy · shared estimate</span>
+        <h1>Your learning<br /><span className="heading-accent">plan & estimate.</span></h1>
+        <p>
+          {quote
+            ? `Estimate created ${createdDate}. Share this page with a facilitator to discuss your plan.`
+            : "This shared quote link is invalid or incomplete."}
+        </p>
+      </section>
+
+      <div className="quote-layout mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:px-12">
+        {quote ? (
+          <>
+            <section className="quote-step-card quote-shared-card">
+              <div className="quote-section-heading">
+                <span className="quote-step-number"><Icon name="check" className="h-4 w-4" /></span>
+                <div>
+                  <h2>Quote details</h2>
+                  <p>This estimate is a starting point, not a confirmed booking.</p>
+                </div>
+              </div>
+              <div className="quote-review-list">
+                {quote.programmes.map(({ id, hours }) => {
+                  const programme = quotePricing.programmes.find((item) => item.id === id);
+                  return (
+                    <div className="quote-review-row" key={id}>
+                      <span>{programme.name}</span>
+                      <strong>{hours} {hours === 1 ? "hour" : "hours"} / month per student</strong>
+                    </div>
+                  );
+                })}
+                <div className="quote-review-row">
+                  <span>Preferred days</span>
+                  <strong>{quote.days.length ? quote.days.join(", ") : "Flexible"}</strong>
+                </div>
+                <div className="quote-review-row">
+                  <span>Students enrolling together</span>
+                  <strong>{quote.studentCount}</strong>
+                </div>
+                {quote.monthlyBudget !== null && (
+                  <div className="quote-review-row">
+                    <span>Target monthly budget per student</span>
+                    <strong>{formatCurrency(quote.monthlyBudget)}</strong>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <aside className="quote-summary">
+              <div className="quote-summary-card">
+                <span className="quote-summary-label">Estimated first-month total</span>
+                <h2 className="quote-estimate-value">
+                  {formatCurrency(quote.estimatedFirstMonthTotal)}
+                </h2>
+                <div className="quote-breakdown">
+                  <div>
+                    <span>Tuition before discount</span>
+                    <strong>{formatCurrency(quote.grossMonthlyTuition)}</strong>
+                  </div>
+                  {quote.discount && (
+                    <div className="quote-discount-line">
+                      <span>{quote.discount.percent}% estimate discount · {quote.discount.label}</span>
+                      <strong>{formatCurrency(quote.estimatedMonthlyTuition - quote.grossMonthlyTuition)}</strong>
+                    </div>
+                  )}
+                  <div>
+                    <span>Ongoing monthly tuition</span>
+                    <strong>{formatCurrency(quote.estimatedMonthlyTuition)}</strong>
+                  </div>
+                  <div>
+                    <span>Registration fee{quote.registrationWaived ? " · waived" : ""}</span>
+                    <strong>{quote.registrationWaived ? "Waived" : formatCurrency(quote.registrationTotal)}</strong>
+                  </div>
+                </div>
+                <p className="quote-disclaimer">
+                  Final tuition, schedule and any additional discounts are confirmed with a facilitator.
+                </p>
+                <a
+                  className="button quote-submit-button"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Discuss this quote on WhatsApp <Icon name="arrow" className="h-4 w-4" />
+                </a>
+              </div>
+            </aside>
+          </>
+        ) : (
+          <section className="quote-step-card quote-share-invalid" role="alert">
+            <h2>We couldn’t open this quote</h2>
+            <p>Ask the person who shared it to create a fresh quote and QR code.</p>
+            <a className="button quote-submit-button" href="/quote">Create a quote</a>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
+
 export default function QuotePage() {
-  const holidayLink = new URLSearchParams(window.location.search).get("offer") === "holiday";
+  const searchParams = new URLSearchParams(window.location.search);
+  const shareRequested = searchParams.has("share");
+  const sharedQuote = shareRequested
+    ? parseSharedQuote(searchParams.get("share"))
+    : null;
+  const holidayLink = searchParams.get("offer") === "holiday";
   const [programmeHours, setProgrammeHours] = useState({
     "quran-reading": quotePricing.defaultMonthlyHoursPerProgramme,
   });
@@ -62,15 +264,18 @@ export default function QuotePage() {
   const [currentStep, setCurrentStep] = useState(1);
 
   useEffect(() => {
-    document.title = "Get an Estimated Quote | Damasa Academy";
+    document.title = shareRequested
+      ? "Shared Tuition Estimate | Damasa Academy"
+      : "Get an Estimated Quote | Damasa Academy";
     const description = document.querySelector('meta[name="description"]');
     const canonical = document.querySelector('link[rel="canonical"]');
     if (description) {
-      description.content =
-        "Build a learning plan and get an estimated monthly tuition quote from Damasa Academy.";
+      description.content = shareRequested
+        ? "View a shared Damasa Academy tuition estimate and discuss the plan with a facilitator."
+        : "Build a learning plan and get an estimated monthly tuition quote from Damasa Academy.";
     }
     if (canonical) canonical.href = `${publicSiteUrl}quote`;
-  }, []);
+  }, [shareRequested]);
 
   const selectedProgrammes = quotePricing.programmes.filter(
     (programme) => programmeHours[programme.id] > 0,
@@ -152,33 +357,35 @@ export default function QuotePage() {
     );
   };
 
-  const quoteMessage = [
-    "Hello Damasa Academy! I used the online quote estimator.",
-    `Programmes: ${selectedProgrammes.map((programme) => programme.name).join(", ")}`,
-    `Hours per student per month: ${selectedProgrammes
-      .map(
-        (programme) =>
-          `${programme.name} ${programmeHours[programme.id]}h`,
-      )
-      .join(", ")}`,
-    `Number of students: ${studentCount}`,
-    `Preferred days: ${selectedDays.length ? selectedDays.join(", ") : "Flexible"}`,
-    `Estimated monthly tuition: ${formatCurrency(estimatedMonthlyTuition)}`,
-    `Registration fee: ${
-      registrationWaived
-        ? "Waived for this group"
-        : formatCurrency(registrationTotal)
-    }`,
-    `Estimated first-month total: ${formatCurrency(estimatedFirstMonthTotal)}`,
-    monthlyBudget ? `Target monthly budget: ${formatCurrency(Number(monthlyBudget))}` : "",
-    holidayOfferApplies
-      ? "Please also confirm whether I qualify for the seasonal holiday offer."
-      : "",
-    "Please confirm the final quote, schedule, and any discounts with a facilitator.",
-  ]
-    .filter(Boolean)
-    .join("\n");
-  const sendEstimateUrl = createWhatsAppUrl(quoteMessage);
+  const quoteShareData = {
+    version: 1,
+    createdOn: new Date().toISOString().slice(0, 10),
+    programmes: selectedProgrammes.map((programme) => ({
+      id: programme.id,
+      hours: programmeHours[programme.id],
+    })),
+    days: selectedDays,
+    studentCount,
+    monthlyBudget: monthlyBudget ? Number(monthlyBudget) : null,
+    grossMonthlyTuition,
+    discount: selectedDiscount
+      ? { percent: selectedDiscount.percent, label: selectedDiscount.label }
+      : null,
+    estimatedMonthlyTuition,
+    registrationTotal,
+    registrationWaived,
+    estimatedFirstMonthTotal,
+  };
+  const quoteShareUrl = `${publicSiteUrl}quote?share=${encodeURIComponent(
+    JSON.stringify(quoteShareData),
+  )}`;
+  const sendEstimateUrl = createWhatsAppUrl(
+    "Hello Damasa Academy! I’ve prepared my quote and would like to discuss it with a facilitator. I’ll share my quote QR code during our conversation. Please guide me through the next steps.",
+  );
+
+  if (shareRequested) {
+    return <SharedQuotePage quote={sharedQuote} />;
+  }
 
   return (
     <main className="quote-page">
@@ -424,6 +631,32 @@ export default function QuotePage() {
                   Edit schedule
                 </button>
               </div>
+              <div className="quote-qr-panel">
+                <div className="quote-qr-copy">
+                  <span className="quote-summary-label">Your shareable quote</span>
+                  <h3>Show this code to your facilitator</h3>
+                  <p>
+                    Scan it to open a read-only copy of your estimate, including your selections and any budget entered. It contains no email address. Keep this page open or take a screenshot for your WhatsApp discussion.
+                  </p>
+                </div>
+                <div className="quote-qr-code">
+                  <QRCodeSVG
+                    value={quoteShareUrl}
+                    size={176}
+                    level="M"
+                    includeMargin
+                    title="QR code for your Damasa Academy quote"
+                  />
+                  <a
+                    className="quote-qr-link"
+                    href={quoteShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open shareable quote
+                  </a>
+                </div>
+              </div>
             </section>
           )}
 
@@ -515,7 +748,7 @@ export default function QuotePage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Submit estimate to a facilitator <Icon name="arrow" className="h-4 w-4" />
+                Message a facilitator on WhatsApp <Icon name="arrow" className="h-4 w-4" />
               </a>
             )}
           </div>
